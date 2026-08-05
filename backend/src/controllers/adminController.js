@@ -1,5 +1,6 @@
 import * as gameService from '../services/gameService.js';
 import * as categoryService from '../services/categoryService.js';
+import { invalidateGameCache } from '../cache/gameCache.js';
 import User from '../models/User.js';
 import Game from '../models/Game.js';
 import GameSession from '../models/GameSession.js';
@@ -105,11 +106,110 @@ export const adminGetUsers = async (req, res, next) => {
 
 export const adminGetStats = async (req, res, next) => {
   try {
-    const [totalUsers, totalGames, totalSessions] = await Promise.all([
+    const [totalUsers, totalGames, totalSessions, pendingGames, pendingDevelopers] = await Promise.all([
       User.countDocuments(),
       Game.countDocuments(),
       GameSession.countDocuments(),
+      Game.countDocuments({ status: 'pending' }),
+      User.countDocuments({ 'developerProfile.status': 'pending' }),
     ]);
-    res.json({ success: true, data: { totalUsers, totalGames, totalSessions } });
+    res.json({ success: true, data: { totalUsers, totalGames, totalSessions, pendingGames, pendingDevelopers } });
   } catch (err) { next(err); }
 };
+
+// ── Developer Applications ──────────────────────────────────
+export const adminGetPendingDevelopers = async (req, res, next) => {
+  try {
+    const users = await User.find({ 'developerProfile.status': 'pending' })
+      .select('name email avatar developerProfile createdAt')
+      .sort('-developerProfile.appliedAt');
+    res.json({ success: true, count: users.length, data: users });
+  } catch (err) { next(err); }
+};
+
+export const adminApproveDeveloper = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    user.role = 'developer';
+    if (!user.developerProfile) user.developerProfile = {};
+    user.developerProfile.status = 'approved';
+    user.developerProfile.approvedAt = new Date();
+
+    await user.save();
+    res.json({ success: true, message: `Approved ${user.name} as a Developer.`, data: user });
+  } catch (err) { next(err); }
+};
+
+export const adminRejectDeveloper = async (req, res, next) => {
+  try {
+    const { reason } = req.body;
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    if (!user.developerProfile) user.developerProfile = {};
+    user.developerProfile.status = 'rejected';
+    user.developerProfile.rejectionReason = reason || 'Application did not meet guidelines.';
+
+    await user.save();
+    res.json({ success: true, message: `Developer application for ${user.name} rejected.`, data: user });
+  } catch (err) { next(err); }
+};
+
+// ── Pending Games Review ──────────────────────────────────
+export const adminGetPendingGames = async (req, res, next) => {
+  try {
+    const games = await Game.find({ status: 'pending' })
+      .populate('developerId', 'name email developerProfile')
+      .sort('-createdAt');
+    res.json({ success: true, count: games.length, data: games });
+  } catch (err) { next(err); }
+};
+
+export const adminApproveGame = async (req, res, next) => {
+  try {
+    const game = await Game.findById(req.params.id);
+    if (!game) return res.status(404).json({ success: false, message: 'Game not found' });
+
+    game.status = 'active';
+    game.approvedAt = new Date();
+    game.publishedAt = new Date();
+    await game.save();
+
+    await invalidateGameCache(game.slug);
+
+    res.json({ success: true, message: `Game "${game.title}" approved and published!`, data: game });
+  } catch (err) { next(err); }
+};
+
+export const adminRejectGame = async (req, res, next) => {
+  try {
+    const { reason } = req.body;
+    const game = await Game.findById(req.params.id);
+    if (!game) return res.status(404).json({ success: false, message: 'Game not found' });
+
+    game.status = 'rejected';
+    game.rejectionReason = reason || 'Game content or build failed quality checks.';
+    await game.save();
+
+    await invalidateGameCache(game.slug);
+
+    res.json({ success: true, message: `Game "${game.title}" rejected.`, data: game });
+  } catch (err) { next(err); }
+};
+
+export const adminDisableGame = async (req, res, next) => {
+  try {
+    const game = await Game.findById(req.params.id);
+    if (!game) return res.status(404).json({ success: false, message: 'Game not found' });
+
+    game.status = 'disabled';
+    await game.save();
+
+    await invalidateGameCache(game.slug);
+
+    res.json({ success: true, message: `Game "${game.title}" disabled.`, data: game });
+  } catch (err) { next(err); }
+};
+

@@ -125,9 +125,9 @@ export default function GamePlayer({ game }) {
             onLoad={handleIframeLoad}
             onError={handleIframeError}
             className="w-full h-full border-0"
-            allow="fullscreen; autoplay; pointer-lock"
+            allow="fullscreen; autoplay; pointer-lock; accelerometer; gamepad; keyboard"
             allowFullScreen
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals"
           />
         )}
 

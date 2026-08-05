@@ -34,4 +34,12 @@ export const env = {
 
   UPLOAD_DIR: optional('UPLOAD_DIR', 'uploads'),
   MAX_FILE_SIZE: parseInt(optional('MAX_FILE_SIZE', '10485760'), 10),
+  MAX_GAME_ZIP_SIZE: parseInt(optional('MAX_GAME_ZIP_SIZE', '524288000'), 10), // 500 MB
+
+  R2_ACCOUNT_ID: optional('R2_ACCOUNT_ID', ''),
+  R2_ACCESS_KEY_ID: optional('R2_ACCESS_KEY_ID', ''),
+  R2_SECRET_ACCESS_KEY: optional('R2_SECRET_ACCESS_KEY', ''),
+  R2_BUCKET_NAME: optional('R2_BUCKET_NAME', 'redence-arena-assets'),
+  R2_PUBLIC_DOMAIN: optional('R2_PUBLIC_DOMAIN', ''),
 };
+

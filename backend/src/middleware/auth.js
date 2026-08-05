@@ -41,6 +41,8 @@ export const restrictTo = (...roles) => {
   };
 };
 
+export const authorize = restrictTo;
+
 export const optionalAuth = async (req, res, next) => {
   try {
     const token = req.cookies?.accessToken || req.headers.authorization?.split(' ')[1];

@@ -14,7 +14,7 @@ export default function GameDetailsPage() {
   const { slug } = useParams();
   const { data, isLoading, error } = useGame(slug);
   const { isFavorited, toggleFavorite } = useFavorites();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
 
   if (isLoading) {
     return (
@@ -65,7 +65,7 @@ export default function GameDetailsPage() {
                 <p className="text-gray-500 text-sm font-inter mt-1">by {game.developer}</p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {isAuthenticated && (
+                {isAuthenticated && user?.role !== 'admin' && (
                   <button
                     onClick={() => toggleFavorite(game._id)}
                     className={`p-2.5 rounded-xl border transition-all ${

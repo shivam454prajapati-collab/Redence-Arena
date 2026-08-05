@@ -11,6 +11,7 @@ import SearchPage from '../pages/SearchPage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
 import SignupPage from '../pages/SignupPage.jsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
+import DeveloperDashboard from '../pages/DeveloperDashboard.jsx';
 import AdminDashboard from '../pages/AdminDashboard.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
@@ -34,6 +35,14 @@ const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { path: 'dashboard', element: <DashboardPage /> },
+        ],
+      },
+
+      // Developer routes
+      {
+        element: <ProtectedRoute developerOnly />,
+        children: [
+          { path: 'developer', element: <DeveloperDashboard /> },
         ],
       },
 

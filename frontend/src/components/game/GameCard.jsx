@@ -18,7 +18,7 @@ const StarRating = ({ rating }) => (
 export default function GameCard({ game, index = 0 }) {
   const [imgError, setImgError] = useState(false);
   const { isFavorited, toggleFavorite } = useFavorites();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
 
   const handleFavorite = (e) => {
     e.preventDefault();
@@ -58,12 +58,10 @@ export default function GameCard({ game, index = 0 }) {
               </motion.div>
             </div>
 
-            {/* Provider badge */}
-            {game.provider === 'external' && (
-              <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm text-xs text-gray-300 px-2 py-1 rounded-md font-inter">
-                External
-              </div>
-            )}
+            {/* Source badge */}
+            <div className="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-[10px] text-gray-200 px-2 py-0.5 rounded-md font-inter border border-white/10 font-medium">
+              {game.provider === 'external' ? '⚡ Powered by External Provider' : '🎮 Hosted by Redence Arena'}
+            </div>
 
             {/* Trending badge */}
             {game.isTrending && (
@@ -72,8 +70,8 @@ export default function GameCard({ game, index = 0 }) {
               </div>
             )}
 
-            {/* Favorite button */}
-            {isAuthenticated && (
+            {/* Favorite button (For users and developers, hidden for admin) */}
+            {isAuthenticated && user?.role !== 'admin' && (
               <button
                 onClick={handleFavorite}
                 className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-black/70 backdrop-blur-sm rounded-full p-1.5 hover:bg-primary-600/80"

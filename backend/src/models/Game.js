@@ -23,9 +23,21 @@ const gameSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    thumbnailUrl: {
+      type: String,
+      default: '',
+    },
     coverImage: {
       type: String,
       default: '',
+    },
+    coverImageUrl: {
+      type: String,
+      default: '',
+    },
+    screenshots: {
+      type: [String],
+      default: [],
     },
     category: {
       type: String,
@@ -46,10 +58,23 @@ const gameSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    favoritesCount: {
+      type: Number,
+      default: 0,
+    },
     developer: {
       type: String,
       default: 'Unknown',
       trim: true,
+    },
+    developerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    developerName: {
+      type: String,
+      default: '',
     },
     provider: {
       type: String,
@@ -62,12 +87,44 @@ const gameSchema = new mongoose.Schema(
     },
     gameUrl: {
       type: String,
-      required: [true, 'Game URL is required'],
+      default: '',
+    },
+    gameEntryFile: {
+      type: String,
+      default: '',
+    },
+    gameFolder: {
+      type: String,
+      default: '',
+    },
+    version: {
+      type: String,
+      default: '1.0.0',
     },
     status: {
       type: String,
-      enum: ['active', 'inactive', 'maintenance'],
+      enum: ['pending', 'active', 'rejected', 'disabled', 'inactive', 'maintenance'],
       default: 'active',
+    },
+    rejectionReason: {
+      type: String,
+      default: '',
+    },
+    trailerUrl: {
+      type: String,
+      default: '',
+    },
+    website: {
+      type: String,
+      default: '',
+    },
+    supportEmail: {
+      type: String,
+      default: '',
+    },
+    changelog: {
+      type: String,
+      default: '',
     },
     isFeatured: {
       type: Boolean,
@@ -77,11 +134,33 @@ const gameSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
+    publishedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+// Virtual sync for URL getters
+gameSchema.pre('save', function (next) {
+  if (this.gameEntryFile && !this.gameUrl) this.gameUrl = this.gameEntryFile;
+  if (this.gameUrl && !this.gameEntryFile) this.gameEntryFile = this.gameUrl;
+
+  if (this.thumbnailUrl && !this.thumbnail) this.thumbnail = this.thumbnailUrl;
+  if (this.thumbnail && !this.thumbnailUrl) this.thumbnailUrl = this.thumbnail;
+
+  if (this.coverImageUrl && !this.coverImage) this.coverImage = this.coverImageUrl;
+  if (this.coverImage && !this.coverImageUrl) this.coverImageUrl = this.coverImage;
+
+  next();
+});
 
 // Auto-generate slug from title
 gameSchema.pre('save', function (next) {

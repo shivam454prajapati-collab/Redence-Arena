@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAuthStore from '../../store/authStore.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import DeveloperApplyModal from '../developer/DeveloperApplyModal.jsx';
 
 const NAV_LINKS = [
   { to: '/home', label: 'Home' },
@@ -15,10 +16,13 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [applyModalOpen, setApplyModalOpen] = useState(false);
   const { user, isAuthenticated, isAdmin } = useAuthStore();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const searchRef = useRef(null);
+
+  const isDeveloper = user?.role === 'developer' || user?.role === 'admin';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -69,6 +73,20 @@ export default function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          {isDeveloper && (
+            <NavLink
+              to="/developer"
+              className={({ isActive }) =>
+                `px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 font-inter ${
+                  isActive
+                    ? 'text-emerald-400 bg-emerald-500/20'
+                    : 'text-gray-300 hover:text-white hover:bg-game-surface'
+                }`
+              }
+            >
+              🛠️ Developer Portal
+            </NavLink>
+          )}
         </div>
 
         {/* Right side */}
@@ -86,6 +104,14 @@ export default function Navbar() {
 
           {isAuthenticated ? (
             <div className="flex items-center gap-2">
+              {!isDeveloper && (
+                <button
+                  onClick={() => setApplyModalOpen(true)}
+                  className="hidden sm:block text-xs font-semibold text-primary-400 hover:text-white bg-primary-600/20 border border-primary-500/30 px-3 py-1.5 rounded-lg transition-all font-inter"
+                >
+                  🚀 Apply as Developer
+                </button>
+              )}
               {isAdmin() && (
                 <Link to="/admin" className="hidden sm:block text-xs font-medium text-primary-400 hover:text-primary-300 bg-primary-600/10 px-3 py-1.5 rounded-lg transition-all font-inter">
                   Admin
@@ -206,6 +232,12 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <DeveloperApplyModal
+        isOpen={applyModalOpen}
+        onClose={() => setApplyModalOpen(false)}
+        onSuccess={(msg) => alert(msg)}
+      />
     </header>
   );
 }

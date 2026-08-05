@@ -4,7 +4,8 @@ import useAuthStore from '../store/authStore.js';
 import useGameStore from '../store/gameStore.js';
 
 export const useFavorites = () => {
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
+  const canFavorite = isAuthenticated && user?.role !== 'admin';
   const { favoriteIds, setFavoriteIds, toggleFavoriteId, isFavorited } = useGameStore();
   const queryClient = useQueryClient();
 
@@ -15,7 +16,7 @@ export const useFavorites = () => {
       setFavoriteIds(games.map((g) => g._id));
       return games;
     }),
-    enabled: isAuthenticated,
+    enabled: canFavorite,
   });
 
   const addMutation = useMutation({
@@ -33,7 +34,7 @@ export const useFavorites = () => {
   });
 
   const toggleFavorite = (gameId) => {
-    if (!isAuthenticated) return;
+    if (!canFavorite) return;
     if (isFavorited(gameId)) {
       removeMutation.mutate(gameId);
     } else {

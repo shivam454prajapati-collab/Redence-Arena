@@ -26,7 +26,17 @@ router.delete('/games/:id', adminController.adminDeleteGame);
 router.post('/categories', adminController.adminCreateCategory);
 router.delete('/categories/:id', adminController.adminDeleteCategory);
 
-// Users
+// Users & Developer Applications
 router.get('/users', adminController.adminGetUsers);
+router.get('/developers/pending', adminController.adminGetPendingDevelopers);
+router.put('/developers/:id/approve', adminController.adminApproveDeveloper);
+router.put('/developers/:id/reject', adminController.adminRejectDeveloper);
+
+// Pending Games Review
+router.get('/games/pending', adminController.adminGetPendingGames);
+router.put('/games/:id/approve', adminController.adminApproveGame);
+router.put('/games/:id/reject', adminController.adminRejectGame);
+router.put('/games/:id/disable', adminController.adminDisableGame);
 
 export default router;
+

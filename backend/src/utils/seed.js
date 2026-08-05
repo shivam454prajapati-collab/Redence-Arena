@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
+import { connectDB } from '../config/db.js';
+import { redis, connectRedis } from '../config/redis.js';
 import Category from '../models/Category.js';
 import Game from '../models/Game.js';
 import User from '../models/User.js';
@@ -33,6 +35,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-01-15T10:00:00Z'),
   },
   {
     title: 'Snake Game',
@@ -50,6 +53,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-02-01T10:00:00Z'),
   },
   {
     title: 'Tetris Online',
@@ -67,6 +71,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-02-15T10:00:00Z'),
   },
   {
     title: 'Chess Online',
@@ -84,6 +89,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-03-01T10:00:00Z'),
   },
   {
     title: 'Pac-Man',
@@ -101,6 +107,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-03-20T10:00:00Z'),
   },
   {
     title: 'Flappy Bird',
@@ -118,6 +125,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-04-10T10:00:00Z'),
   },
   {
     title: 'Minesweeper',
@@ -135,6 +143,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-04-25T10:00:00Z'),
   },
   {
     title: 'Cookie Clicker',
@@ -152,6 +161,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-05-12T10:00:00Z'),
   },
   {
     title: 'Sudoku Master',
@@ -169,6 +179,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-06-01T10:00:00Z'),
   },
   {
     title: 'Agar.io',
@@ -186,6 +197,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-06-18T10:00:00Z'),
   },
   {
     title: 'Slither.io',
@@ -203,6 +215,7 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-07-05T10:00:00Z'),
   },
   {
     title: 'Run 3',
@@ -220,30 +233,114 @@ const games = [
     provider: 'self',
     source: 'Redence Arena',
     status: 'active',
+    createdAt: new Date('2024-08-01T10:00:00Z'),
+  },
+  {
+    title: 'Deadshot.io',
+    description: 'A fast-paced competitive multiplayer first-person shooter (FPS) IO game. Pick your class, select your weapon, and compete in action-packed arena combat!',
+    thumbnail: 'https://images.igdb.com/igdb/image/upload/t_720p/co5z8n.jpg',
+    coverImage: 'https://images.igdb.com/igdb/image/upload/t_720p/co5z8n.jpg',
+    category: 'Shooter',
+    tags: ['deadshot', 'fps', 'shooter', 'io', 'multiplayer', 'action', 'arena'],
+    developer: 'Poing Studios',
+    gameUrl: 'https://deadshot.io/',
+    rating: 4.8,
+    plays: 34200,
+    isFeatured: true,
+    isTrending: true,
+    provider: 'self',
+    source: 'Redence Arena',
+    status: 'active',
+    createdAt: new Date('2024-09-14T10:00:00Z'),
+  },
+  {
+    title: 'ev.io',
+    description: 'A futuristic sci-fi multiplayer first-person shooter (FPS) browser game. Battle opponents with sci-fi weapons, teleports, triple jumps, and abilities in fast-paced arena combat!',
+    thumbnail: 'https://images.igdb.com/igdb/image/upload/t_720p/co49wy.jpg',
+    coverImage: 'https://images.igdb.com/igdb/image/upload/t_720p/co49wy.jpg',
+    category: 'Shooter',
+    tags: ['ev.io', 'fps', 'shooter', 'io', 'multiplayer', 'scifi', 'action', 'arena'],
+    developer: 'Addicting Games',
+    gameUrl: 'https://ev.io/',
+    rating: 4.7,
+    plays: 28500,
+    isFeatured: true,
+    isTrending: true,
+    provider: 'self',
+    source: 'Redence Arena',
+    status: 'active',
+    createdAt: new Date('2024-10-02T10:00:00Z'),
+  },
+  {
+    title: 'SmashKarts.io',
+    description: 'A fast-paced 3D multiplayer kart battle game! Drive your kart, pick up weapons, blow up rival karts, and customize your character to dominate the battle arena.',
+    thumbnail: 'https://images.igdb.com/igdb/image/upload/t_720p/co6527.jpg',
+    coverImage: 'https://images.igdb.com/igdb/image/upload/t_720p/co6527.jpg',
+    category: 'Racing',
+    tags: ['smashkarts', 'racing', 'kart', 'io', 'multiplayer', 'action', 'arena', '3d'],
+    developer: 'Tall Team',
+    gameUrl: 'https://smashkarts.io/',
+    rating: 4.8,
+    plays: 42100,
+    isFeatured: true,
+    isTrending: true,
+    provider: 'self',
+    source: 'Redence Arena',
+    status: 'active',
+    createdAt: new Date('2024-11-15T10:00:00Z'),
+  },
+  {
+    title: 'Subway Surfers',
+    description: 'Dash as fast as you can through subway tracks! Dodge oncoming trains, run from the grumpy inspector and his dog, and collect coins in this world-famous endless runner.',
+    thumbnail: 'https://images.igdb.com/igdb/image/upload/t_720p/co24ef.jpg',
+    coverImage: 'https://images.igdb.com/igdb/image/upload/t_720p/co24ef.jpg',
+    category: 'Arcade',
+    tags: ['subwaysurfers', 'runner', 'endless', 'arcade', 'action', '3d'],
+    developer: 'SYBO Games & Kiloo',
+    gameUrl: 'https://subwaysurfers76.github.io/',
+    rating: 4.9,
+    plays: 58000,
+    isFeatured: true,
+    isTrending: true,
+    provider: 'self',
+    source: 'Redence Arena',
+    status: 'active',
+    createdAt: new Date('2024-12-01T10:00:00Z'),
   },
 ];
 
 const seed = async () => {
   try {
-    await mongoose.connect(env.MONGO_URI);
-    console.log('✅ Connected to MongoDB');
+    await connectDB();
+    await connectRedis();
+    await redis.flushdb().catch(() => {});
 
-    // Clear existing data
-    await Promise.all([
-      Category.deleteMany({}),
-      Game.deleteMany({}),
-    ]);
-    console.log('🗑️  Cleared existing data');
+    // Clear categories
+    await Category.deleteMany({});
+    console.log('🗑️  Cleared categories');
+
+    // Delete only default seed games (games without developerId), keeping custom deployed games safe
+    await Game.deleteMany({ developerId: null });
+    console.log('🗑️  Cleared default seed games (user/developer deployed games preserved)');
 
     // Seed categories
-    await Category.insertMany(categories);
+    for (const cat of categories) {
+      await Category.create(cat);
+    }
     console.log(`✅ Seeded ${categories.length} categories`);
 
-    // Seed games
+    // Seed default games using upsert to preserve createdAt if already exists
     for (const gameData of games) {
-      await Game.create(gameData);
+      const existing = await Game.findOne({ title: gameData.title, developerId: null });
+      if (existing) {
+        // Keep original createdAt
+        const { createdAt, ...updateData } = gameData;
+        await Game.updateOne({ _id: existing._id }, updateData);
+      } else {
+        await Game.create(gameData);
+      }
     }
-    console.log(`✅ Seeded ${games.length} games`);
+    console.log(`✅ Seeded ${games.length} default games`);
 
     // Create admin user
     const adminExists = await User.findOne({ email: 'admin@redencearena.com' });

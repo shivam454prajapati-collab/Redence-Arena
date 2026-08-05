@@ -19,6 +19,11 @@ yarn-error.log*
 dist/
 build/
 
+# Uploads & temporary storage
+uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # IDE / OS files
 .DS_Store
 .vscode/

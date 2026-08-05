@@ -30,8 +30,18 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['user', 'admin'],
+      enum: ['user', 'developer', 'admin'],
       default: 'user',
+    },
+    developerProfile: {
+      displayName: { type: String, default: '' },
+      studioName: { type: String, default: '' },
+      portfolioUrl: { type: String, default: '' },
+      description: { type: String, default: '' },
+      status: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
+      rejectionReason: { type: String, default: '' },
+      appliedAt: { type: Date },
+      approvedAt: { type: Date },
     },
     favorites: [
       {

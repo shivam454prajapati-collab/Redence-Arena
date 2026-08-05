@@ -8,7 +8,7 @@ import Button from '../components/ui/Button.jsx';
 import Spinner from '../components/ui/Spinner.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 
-const TABS = ['Games', 'Users', 'Stats'];
+const TABS = ['Games', 'Pending Submissions', 'Developer Apps', 'Users', 'Stats'];
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState('Games');
@@ -28,6 +28,18 @@ export default function AdminDashboard() {
     enabled: tab === 'Games',
   });
 
+  const { data: pendingGames, isLoading: pendingGamesLoading } = useQuery({
+    queryKey: ['admin-pending-games'],
+    queryFn: () => adminApi.adminGetPendingGames().then((r) => r.data.data),
+    enabled: tab === 'Pending Submissions',
+  });
+
+  const { data: pendingDevs, isLoading: pendingDevsLoading } = useQuery({
+    queryKey: ['admin-pending-devs'],
+    queryFn: () => adminApi.adminGetPendingDevelopers().then((r) => r.data.data),
+    enabled: tab === 'Developer Apps',
+  });
+
   const { data: usersData, isLoading: usersLoading } = useQuery({
     queryKey: ['admin-users', page],
     queryFn: () => adminApi.adminGetUsers({ page, limit: 15 }).then((r) => r.data.data),
@@ -39,6 +51,48 @@ export default function AdminDashboard() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-games'] }),
   });
 
+  const handleApproveGame = async (id) => {
+    try {
+      await adminApi.adminApproveGame(id);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-games'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to approve game.');
+    }
+  };
+
+  const handleRejectGame = async (id) => {
+    const reason = prompt('Enter rejection reason for developer:');
+    if (reason === null) return;
+    try {
+      await adminApi.adminRejectGame(id, reason);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-games'] });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to reject game.');
+    }
+  };
+
+  const handleApproveDev = async (id) => {
+    try {
+      await adminApi.adminApproveDeveloper(id);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-devs'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to approve developer.');
+    }
+  };
+
+  const handleRejectDev = async (id) => {
+    const reason = prompt('Enter rejection reason:');
+    if (reason === null) return;
+    try {
+      await adminApi.adminRejectDeveloper(id, reason);
+      queryClient.invalidateQueries({ queryKey: ['admin-pending-devs'] });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to reject developer.');
+    }
+  };
+
   const handleDelete = (id) => {
     if (window.confirm('Delete this game?')) deleteMutation.mutate(id);
   };
@@ -49,43 +103,67 @@ export default function AdminDashboard() {
         <h1 className="text-3xl font-black text-white font-orbitron mb-1">
           Admin <span className="text-gradient">Dashboard</span>
         </h1>
-        <p className="text-gray-500 font-inter text-sm">Manage your gaming platform</p>
+        <p className="text-gray-500 font-inter text-sm">Manage games, developer applications, and platform metadata</p>
       </div>
 
       {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          {[
-            { label: 'Total Users', value: stats.totalUsers, icon: '👥' },
-            { label: 'Total Games', value: stats.totalGames, icon: '🎮' },
-            { label: 'Total Sessions', value: stats.totalSessions, icon: '🕹️' },
-          ].map((s) => (
-            <div key={s.label} className="bg-game-card border border-game-border rounded-2xl p-5 text-center">
-              <div className="text-3xl mb-2">{s.icon}</div>
-              <div className="text-3xl font-black text-white font-orbitron">{s.value?.toLocaleString()}</div>
-              <div className="text-gray-500 text-sm font-inter">{s.label}</div>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
+          <div className="bg-game-card border border-game-border rounded-2xl p-4 text-center">
+            <div className="text-2xl mb-1">👥</div>
+            <div className="text-2xl font-black text-white font-orbitron">{stats.totalUsers?.toLocaleString()}</div>
+            <div className="text-gray-500 text-xs font-inter uppercase tracking-wider mt-1">Users</div>
+          </div>
+          <div className="bg-game-card border border-game-border rounded-2xl p-4 text-center">
+            <div className="text-2xl mb-1">🎮</div>
+            <div className="text-2xl font-black text-white font-orbitron">{stats.totalGames?.toLocaleString()}</div>
+            <div className="text-gray-500 text-xs font-inter uppercase tracking-wider mt-1">Games</div>
+          </div>
+          <div className="bg-game-card border border-game-border rounded-2xl p-4 text-center">
+            <div className="text-2xl mb-1">⏳</div>
+            <div className="text-2xl font-black text-yellow-400 font-orbitron">{stats.pendingGames || 0}</div>
+            <div className="text-gray-500 text-xs font-inter uppercase tracking-wider mt-1">Pending Games</div>
+          </div>
+          <div className="bg-game-card border border-game-border rounded-2xl p-4 text-center">
+            <div className="text-2xl mb-1">🚀</div>
+            <div className="text-2xl font-black text-primary-400 font-orbitron">{stats.pendingDevelopers || 0}</div>
+            <div className="text-gray-500 text-xs font-inter uppercase tracking-wider mt-1">Pending Devs</div>
+          </div>
+          <div className="bg-game-card border border-game-border rounded-2xl p-4 text-center">
+            <div className="text-2xl mb-1">🕹️</div>
+            <div className="text-2xl font-black text-white font-orbitron">{stats.totalSessions?.toLocaleString()}</div>
+            <div className="text-gray-500 text-xs font-inter uppercase tracking-wider mt-1">Sessions</div>
+          </div>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => { setTab(t); setPage(1); }}
-            className={`px-5 py-2.5 rounded-xl text-sm font-medium font-inter transition-all ${
+            className={`px-4 py-2 rounded-xl text-sm font-medium font-inter transition-all relative ${
               tab === t ? 'bg-primary-600 text-white' : 'bg-game-card border border-game-border text-gray-400 hover:text-white'
             }`}
           >
             {t}
+            {t === 'Pending Submissions' && stats?.pendingGames > 0 && (
+              <span className="ml-2 px-1.5 py-0.5 bg-yellow-500 text-black text-[10px] font-bold rounded-full">
+                {stats.pendingGames}
+              </span>
+            )}
+            {t === 'Developer Apps' && stats?.pendingDevelopers > 0 && (
+              <span className="ml-2 px-1.5 py-0.5 bg-primary-400 text-black text-[10px] font-bold rounded-full">
+                {stats.pendingDevelopers}
+              </span>
+            )}
           </button>
         ))}
         {tab === 'Games' && (
           <button
             onClick={() => { setEditingGame(null); setShowForm(true); }}
-            className="ml-auto btn-primary text-sm py-2 px-5"
+            className="ml-auto btn-primary text-sm py-2 px-4"
           >
             + Add Game
           </button>
@@ -113,11 +191,11 @@ export default function AdminDashboard() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="border-b border-game-border">
+                <table className="w-full text-left">
+                  <thead className="border-b border-game-border bg-game-surface">
                     <tr>
-                      {['Game', 'Category', 'Rating', 'Plays', 'Status', 'Actions'].map((h) => (
-                        <th key={h} className="text-left text-xs font-semibold text-gray-500 font-inter uppercase tracking-wider px-4 py-3">{h}</th>
+                      {['Game', 'Category', 'Developer', 'Source', 'Status', 'Actions'].map((h) => (
+                        <th key={h} className="text-xs font-semibold text-gray-400 font-inter uppercase tracking-wider px-4 py-3">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -128,12 +206,12 @@ export default function AdminDashboard() {
                           <div className="flex items-center gap-3">
                             <img src={game.thumbnail || 'https://placehold.co/40x30/18181B/DC2626?text=G'} alt={game.title}
                               className="w-12 h-9 object-cover rounded-lg flex-shrink-0" />
-                            <span className="text-white text-sm font-inter font-medium truncate max-w-[150px]">{game.title}</span>
+                            <span className="text-white text-sm font-inter font-medium truncate max-w-[180px]">{game.title}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-gray-400 text-sm font-inter">{game.category}</td>
-                        <td className="px-4 py-3 text-yellow-400 text-sm font-inter">⭐ {game.rating?.toFixed(1)}</td>
-                        <td className="px-4 py-3 text-gray-400 text-sm font-inter">{game.plays?.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-gray-400 text-sm font-inter">{game.developer || 'Unknown'}</td>
+                        <td className="px-4 py-3 text-xs text-gray-400 font-inter">{game.provider === 'external' ? 'External Provider' : 'Cloudflare R2'}</td>
                         <td className="px-4 py-3">
                           <span className={`text-xs px-2 py-1 rounded-full font-inter ${
                             game.status === 'active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-500/20 text-gray-400'
@@ -172,6 +250,130 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* Pending Game Submissions Tab */}
+      {tab === 'Pending Submissions' && (
+        <div className="bg-game-card border border-game-border rounded-2xl overflow-hidden">
+          {pendingGamesLoading ? (
+            <div className="flex justify-center py-12"><Spinner size="lg" /></div>
+          ) : pendingGames?.length === 0 ? (
+            <div className="p-12 text-center text-gray-400">
+              <p className="text-3xl mb-2">✅</p>
+              <p className="text-base font-semibold text-white">No pending game submissions</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="border-b border-game-border bg-game-surface">
+                  <tr>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Game</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Developer</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Category</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Entry URL</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-game-border">
+                  {pendingGames?.map((game) => (
+                    <tr key={game._id} className="hover:bg-game-surface transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <img src={game.thumbnail || game.thumbnailUrl || 'https://placehold.co/40x30/18181B/DC2626?text=G'} alt={game.title} className="w-12 h-9 object-cover rounded-lg" />
+                          <div>
+                            <span className="text-white text-sm font-semibold block">{game.title}</span>
+                            <span className="text-xs text-gray-500 font-mono">v{game.version || '1.0.0'}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-gray-300 text-sm">{game.developerName || game.developer}</td>
+                      <td className="px-4 py-3 text-gray-400 text-sm">{game.category}</td>
+                      <td className="px-4 py-3 text-xs text-blue-400 truncate max-w-[200px]">
+                        <a href={game.gameUrl || game.gameEntryFile} target="_blank" rel="noreferrer" className="hover:underline">
+                          🔗 Launch Preview
+                        </a>
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-2">
+                        <button
+                          onClick={() => handleApproveGame(game._id)}
+                          className="px-3 py-1 bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg text-xs font-semibold"
+                        >
+                          Approve & Publish
+                        </button>
+                        <button
+                          onClick={() => handleRejectGame(game._id)}
+                          className="px-3 py-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-xs font-semibold"
+                        >
+                          Reject
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Developer Applications Tab */}
+      {tab === 'Developer Apps' && (
+        <div className="bg-game-card border border-game-border rounded-2xl overflow-hidden">
+          {pendingDevsLoading ? (
+            <div className="flex justify-center py-12"><Spinner size="lg" /></div>
+          ) : pendingDevs?.length === 0 ? (
+            <div className="p-12 text-center text-gray-400">
+              <p className="text-3xl mb-2">🎉</p>
+              <p className="text-base font-semibold text-white">No pending developer applications</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="border-b border-game-border bg-game-surface">
+                  <tr>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Applicant</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Studio</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase">Bio / Portfolio</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-gray-400 uppercase text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-game-border">
+                  {pendingDevs?.map((u) => (
+                    <tr key={u._id} className="hover:bg-game-surface transition-colors">
+                      <td className="px-4 py-3">
+                        <span className="text-white font-semibold text-sm block">{u.developerProfile?.displayName || u.name}</span>
+                        <span className="text-xs text-gray-400">{u.email}</span>
+                      </td>
+                      <td className="px-4 py-3 text-gray-300 text-sm">{u.developerProfile?.studioName || '—'}</td>
+                      <td className="px-4 py-3 text-xs text-gray-400 max-w-xs">
+                        <p className="line-clamp-2">{u.developerProfile?.description}</p>
+                        {u.developerProfile?.portfolioUrl && (
+                          <a href={u.developerProfile.portfolioUrl} target="_blank" rel="noreferrer" className="text-blue-400 hover:underline block mt-1">
+                            🌐 Portfolio
+                          </a>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-2">
+                        <button
+                          onClick={() => handleApproveDev(u._id)}
+                          className="px-3 py-1 bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg text-xs font-semibold"
+                        >
+                          Approve Developer
+                        </button>
+                        <button
+                          onClick={() => handleRejectDev(u._id)}
+                          className="px-3 py-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-xs font-semibold"
+                        >
+                          Reject
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Users Table */}
       {tab === 'Users' && (
         <div className="bg-game-card border border-game-border rounded-2xl overflow-hidden">
@@ -179,11 +381,11 @@ export default function AdminDashboard() {
             <div className="flex justify-center py-12"><Spinner size="lg" /></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="border-b border-game-border">
+              <table className="w-full text-left">
+                <thead className="border-b border-game-border bg-game-surface">
                   <tr>
                     {['User', 'Email', 'Role', 'Joined'].map((h) => (
-                      <th key={h} className="text-left text-xs font-semibold text-gray-500 font-inter uppercase tracking-wider px-4 py-3">{h}</th>
+                      <th key={h} className="text-xs font-semibold text-gray-400 font-inter uppercase tracking-wider px-4 py-3">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -195,13 +397,17 @@ export default function AdminDashboard() {
                           <div className="w-8 h-8 bg-primary-600/20 rounded-full flex items-center justify-center">
                             <span className="text-primary-400 text-sm font-bold font-inter">{user.name?.[0]?.toUpperCase()}</span>
                           </div>
-                          <span className="text-white text-sm font-inter">{user.name}</span>
+                          <span className="text-white text-sm font-inter font-medium">{user.name}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-gray-400 text-sm font-inter">{user.email}</td>
                       <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-1 rounded-full font-inter ${
-                          user.role === 'admin' ? 'bg-primary-600/20 text-primary-400' : 'bg-gray-500/20 text-gray-400'
+                        <span className={`text-xs px-2.5 py-1 rounded-full font-inter font-semibold ${
+                          user.role === 'admin'
+                            ? 'bg-primary-600/20 text-primary-400'
+                            : user.role === 'developer'
+                            ? 'bg-green-500/20 text-green-400'
+                            : 'bg-gray-500/20 text-gray-400'
                         }`}>
                           {user.role}
                         </span>
