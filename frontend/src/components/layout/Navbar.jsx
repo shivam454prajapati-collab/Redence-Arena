@@ -47,13 +47,12 @@ export default function Navbar() {
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center glow-red group-hover:scale-110 transition-transform">
-            <span className="text-white font-orbitron font-black text-sm">R</span>
-          </div>
-          <span className="font-orbitron font-bold text-white text-lg tracking-wider hidden sm:block">
-            REDENCE<span className="text-primary-600">ARENA</span>
-          </span>
+        <Link to="/" className="flex items-center group flex-shrink-0" aria-label="Redence Arena">
+          <img
+            src="/redence-arena-logo.png"
+            alt="REDENCE ARENA"
+            className="h-7 sm:h-8 w-auto object-contain group-hover:scale-[1.03] transition-transform"
+          />
         </Link>
 
         {/* Desktop Nav */}

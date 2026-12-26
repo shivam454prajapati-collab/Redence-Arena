@@ -17,13 +17,12 @@ export default function AuthLayout() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <Link to="/" className="inline-flex items-center gap-3 group">
-            <div className="w-12 h-12 bg-primary-600 rounded-xl flex items-center justify-center glow-red group-hover:scale-110 transition-transform">
-              <span className="text-white font-orbitron font-black text-xl">R</span>
-            </div>
-            <span className="font-orbitron font-bold text-white text-2xl">
-              REDENCE<span className="text-primary-600">ARENA</span>
-            </span>
+          <Link to="/" className="inline-flex items-center group" aria-label="Redence Arena">
+            <img
+              src="/redence-arena-logo.png"
+              alt="REDENCE ARENA"
+              className="h-10 sm:h-11 w-auto object-contain group-hover:scale-[1.03] transition-transform"
+            />
           </Link>
         </motion.div>
 

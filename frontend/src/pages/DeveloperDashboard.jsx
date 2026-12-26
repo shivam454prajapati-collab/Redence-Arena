@@ -30,7 +30,7 @@ export default function DeveloperDashboard() {
   }, []);
 
   const handleDelete = async (gameId, gameTitle) => {
-    if (!window.confirm(`Are you sure you want to delete "${gameTitle}"? This will remove all files from Cloudflare R2.`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${gameTitle}"? This will remove all files from Cloudinary.`)) return;
 
     try {
       await deleteDeveloperGame(gameId);
@@ -79,7 +79,7 @@ export default function DeveloperDashboard() {
             </span>
           </div>
           <p className="text-gray-400 text-sm mt-1">
-            Manage your HTML5/WebGL builds, view analytics, and publish assets to Cloudflare R2 CDN.
+            Manage your HTML5/WebGL builds, view analytics, and publish assets to Cloudinary CDN.
           </p>
         </div>
 

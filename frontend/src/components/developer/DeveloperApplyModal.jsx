@@ -52,7 +52,7 @@ export default function DeveloperApplyModal({ isOpen, onClose, onSuccess }) {
             🚀 Apply as a Developer
           </h2>
           <p className="text-sm text-gray-400 mb-6 font-inter">
-            Publish your HTML5 & WebGL browser games to Redence Arena via Cloudflare CDN.
+            Publish your HTML5 & WebGL browser games to Redence Arena via Cloudinary CDN.
           </p>
 
           {error && (

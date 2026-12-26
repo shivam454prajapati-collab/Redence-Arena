@@ -98,7 +98,7 @@ export default function UploadGameModal({ isOpen, onClose, onSuccess }) {
             📦 Upload New Game Build
           </h2>
           <p className="text-xs text-gray-400 mb-6 font-inter">
-            Upload your ZIP build (must contain <code className="text-primary-400">index.html</code>). Your assets will be processed and deployed to Cloudflare R2 CDN.
+            Upload your ZIP build (must contain <code className="text-primary-400">index.html</code>). Your assets will be processed and deployed to Cloudinary CDN.
           </p>
 
           {error && (
@@ -261,7 +261,7 @@ export default function UploadGameModal({ isOpen, onClose, onSuccess }) {
             {loading && (
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-gray-400">
-                  <span>Processing and uploading to Cloudflare R2...</span>
+                  <span>Processing and uploading to Cloudinary...</span>
                   <span>{uploadProgress}%</span>
                 </div>
                 <div className="w-full h-2 bg-game-card rounded-full overflow-hidden">

@@ -1,7 +1,7 @@
 import User from '../models/User.js';
 import Game from '../models/Game.js';
 import { processGameUpload } from '../services/uploadProcessor.js';
-import { deletePrefixFromR2 } from '../services/r2Service.js';
+import { deletePrefixFromCloudinary } from '../services/cloudinaryService.js';
 import { invalidateGameCache } from '../cache/gameCache.js';
 
 /**
@@ -245,9 +245,9 @@ export const deleteDeveloperGame = async (req, res, next) => {
       });
     }
 
-    // Clean up Cloudflare R2 assets if gameFolder exists
+    // Clean up Cloudinary assets if gameFolder exists
     if (game.gameFolder) {
-      await deletePrefixFromR2(game.gameFolder);
+      await deletePrefixFromCloudinary(game.gameFolder);
     }
 
     await Game.findByIdAndDelete(game._id);

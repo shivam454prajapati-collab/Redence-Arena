@@ -211,7 +211,7 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-4 py-3 text-gray-400 text-sm font-inter">{game.category}</td>
                         <td className="px-4 py-3 text-gray-400 text-sm font-inter">{game.developer || 'Unknown'}</td>
-                        <td className="px-4 py-3 text-xs text-gray-400 font-inter">{game.provider === 'external' ? 'External Provider' : 'Cloudflare R2'}</td>
+                        <td className="px-4 py-3 text-xs text-gray-400 font-inter">{game.provider === 'external' ? 'External Provider' : 'Cloudinary'}</td>
                         <td className="px-4 py-3">
                           <span className={`text-xs px-2 py-1 rounded-full font-inter ${
                             game.status === 'active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-500/20 text-gray-400'

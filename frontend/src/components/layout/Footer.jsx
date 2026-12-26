@@ -9,13 +9,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center glow-red">
-                <span className="text-white font-orbitron font-black text-sm">R</span>
-              </div>
-              <span className="font-orbitron font-bold text-white text-lg">
-                REDENCE<span className="text-primary-600">ARENA</span>
-              </span>
+            <Link to="/" className="inline-flex items-center mb-4" aria-label="Redence Arena">
+              <img
+                src="/redence-arena-logo.png"
+                alt="REDENCE ARENA"
+                className="h-8 w-auto object-contain"
+              />
             </Link>
             <p className="text-gray-500 text-sm font-inter leading-relaxed">
               The ultimate browser gaming platform. Play hundreds of free HTML5 games instantly — no downloads required.

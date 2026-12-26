@@ -1,6 +1,7 @@
 import * as gameService from '../services/gameService.js';
 import * as categoryService from '../services/categoryService.js';
 import { invalidateGameCache } from '../cache/gameCache.js';
+import { uploadFileToCloudinary } from '../services/cloudinaryService.js';
 import User from '../models/User.js';
 import Game from '../models/Game.js';
 import GameSession from '../models/GameSession.js';
@@ -53,11 +54,29 @@ export const adminGetGames = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+const uploadAdminImage = async (file, folder) => {
+  try {
+    const ext = path.extname(file.originalname).toLowerCase() || '.webp';
+    const key = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`;
+    return await uploadFileToCloudinary(key, file.path, { resourceType: 'image' });
+  } finally {
+    if (file.path && fs.existsSync(file.path)) {
+      try { fs.unlinkSync(file.path); } catch {}
+    }
+  }
+};
+
 export const adminCreateGame = async (req, res, next) => {
   try {
     const data = { ...req.body };
-    if (req.files?.thumbnail?.[0]) data.thumbnail = `/uploads/${req.files.thumbnail[0].filename}`;
-    if (req.files?.coverImage?.[0]) data.coverImage = `/uploads/${req.files.coverImage[0].filename}`;
+    if (req.files?.thumbnail?.[0]) {
+      data.thumbnail = await uploadAdminImage(req.files.thumbnail[0], 'thumbnails');
+      data.thumbnailUrl = data.thumbnail;
+    }
+    if (req.files?.coverImage?.[0]) {
+      data.coverImage = await uploadAdminImage(req.files.coverImage[0], 'covers');
+      data.coverImageUrl = data.coverImage;
+    }
     const game = await gameService.createGame(data);
     res.status(201).json({ success: true, message: 'Game created', data: { game } });
   } catch (err) { next(err); }
@@ -66,8 +85,14 @@ export const adminCreateGame = async (req, res, next) => {
 export const adminUpdateGame = async (req, res, next) => {
   try {
     const data = { ...req.body };
-    if (req.files?.thumbnail?.[0]) data.thumbnail = `/uploads/${req.files.thumbnail[0].filename}`;
-    if (req.files?.coverImage?.[0]) data.coverImage = `/uploads/${req.files.coverImage[0].filename}`;
+    if (req.files?.thumbnail?.[0]) {
+      data.thumbnail = await uploadAdminImage(req.files.thumbnail[0], 'thumbnails');
+      data.thumbnailUrl = data.thumbnail;
+    }
+    if (req.files?.coverImage?.[0]) {
+      data.coverImage = await uploadAdminImage(req.files.coverImage[0], 'covers');
+      data.coverImageUrl = data.coverImage;
+    }
     const game = await gameService.updateGame(req.params.id, data);
     res.json({ success: true, message: 'Game updated', data: { game } });
   } catch (err) { next(err); }

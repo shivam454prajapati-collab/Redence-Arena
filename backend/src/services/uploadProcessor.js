@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import Game from '../models/Game.js';
-import { uploadFileToR2, uploadFolderToR2, getPublicUrl } from './r2Service.js';
+import { uploadFileToCloudinary, uploadFolderToCloudinary } from './cloudinaryService.js';
 import { env } from '../config/env.js';
 
 // Dangerous file extensions to reject
@@ -118,25 +118,35 @@ export const processGameUpload = async ({
       throw new Error('Validation Error: The uploaded ZIP file must contain an index.html file.');
     }
 
-    // 4. Upload Game Files to Cloudflare R2
-    const r2GameFolder = `games/${gameId}`;
-    await uploadFolderToR2(rootPath, r2GameFolder);
-    const gameEntryFileUrl = getPublicUrl(`${r2GameFolder}/index.html`);
+    // 4. Upload Game Files to Cloudinary
+    const gameFolder = `games/${gameId}`;
+    const uploadedGameFiles = await uploadFolderToCloudinary(rootPath, gameFolder);
+    const indexEntry = uploadedGameFiles.find(
+      (f) => f.relativePath.toLowerCase() === 'index.html'
+    );
+    if (!indexEntry) {
+      throw new Error('Validation Error: Failed to locate uploaded index.html entry file.');
+    }
+    const gameEntryFileUrl = indexEntry.url;
 
-    // 5. Upload Thumbnail to Cloudflare R2
+    // 5. Upload Thumbnail to Cloudinary
     let thumbnailUrl = '';
     if (thumbnailFile) {
       const thumbExt = path.extname(thumbnailFile.originalname) || '.webp';
       const thumbKey = `thumbnails/${gameId}${thumbExt}`;
-      thumbnailUrl = await uploadFileToR2(thumbKey, thumbnailFile.path);
+      thumbnailUrl = await uploadFileToCloudinary(thumbKey, thumbnailFile.path, {
+        resourceType: 'image',
+      });
     }
 
-    // 6. Upload Cover Image to Cloudflare R2
+    // 6. Upload Cover Image to Cloudinary
     let coverImageUrl = '';
     if (coverFile) {
       const coverExt = path.extname(coverFile.originalname) || '.webp';
       const coverKey = `covers/${gameId}${coverExt}`;
-      coverImageUrl = await uploadFileToR2(coverKey, coverFile.path);
+      coverImageUrl = await uploadFileToCloudinary(coverKey, coverFile.path, {
+        resourceType: 'image',
+      });
     }
 
     // 7. Upload Screenshots (if provided)
@@ -146,7 +156,9 @@ export const processGameUpload = async ({
         const file = screenshotFiles[i];
         const ext = path.extname(file.originalname) || '.webp';
         const key = `screenshots/${gameId}/screen_${i + 1}${ext}`;
-        const url = await uploadFileToR2(key, file.path);
+        const url = await uploadFileToCloudinary(key, file.path, {
+          resourceType: 'image',
+        });
         screenshotUrls.push(url);
       }
     }
@@ -184,7 +196,7 @@ export const processGameUpload = async ({
       screenshots: screenshotUrls,
       gameUrl: gameEntryFileUrl,
       gameEntryFile: gameEntryFileUrl,
-      gameFolder: r2GameFolder,
+      gameFolder: gameFolder,
       version: gameData.version || '1.0.0',
       provider: 'self',
       source: 'Redence Arena',

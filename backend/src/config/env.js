@@ -93,10 +93,9 @@ export const env = {
   MAX_ZIP_ENTRIES: parseNumber('MAX_ZIP_ENTRIES', 5000),
   MAX_ZIP_UNCOMPRESSED_SIZE: parseNumber('MAX_ZIP_UNCOMPRESSED_SIZE', 1073741824), // 1 GB
 
-  R2_ACCOUNT_ID: optional('R2_ACCOUNT_ID', ''),
-  R2_ACCESS_KEY_ID: optional('R2_ACCESS_KEY_ID', ''),
-  R2_SECRET_ACCESS_KEY: optional('R2_SECRET_ACCESS_KEY', ''),
-  R2_BUCKET_NAME: optional('R2_BUCKET_NAME', 'redence-arena-assets'),
-  R2_PUBLIC_DOMAIN: optional('R2_PUBLIC_DOMAIN', ''),
+  CLOUDINARY_CLOUD_NAME: optional('CLOUDINARY_CLOUD_NAME', ''),
+  CLOUDINARY_API_KEY: optional('CLOUDINARY_API_KEY', ''),
+  CLOUDINARY_API_SECRET: optional('CLOUDINARY_API_SECRET', ''),
+  CLOUDINARY_FOLDER: optional('CLOUDINARY_FOLDER', 'redence-arena'),
 };
 

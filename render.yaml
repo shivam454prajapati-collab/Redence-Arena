@@ -28,13 +28,11 @@ services:
         value: none
       - key: COOKIE_SECURE
         value: "true"
-      - key: R2_ACCOUNT_ID
+      - key: CLOUDINARY_CLOUD_NAME
         sync: false
-      - key: R2_ACCESS_KEY_ID
+      - key: CLOUDINARY_API_KEY
         sync: false
-      - key: R2_SECRET_ACCESS_KEY
+      - key: CLOUDINARY_API_SECRET
         sync: false
-      - key: R2_BUCKET_NAME
-        sync: false
-      - key: R2_PUBLIC_DOMAIN
-        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: redence-arena
