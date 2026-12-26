@@ -19,28 +19,31 @@ const generateRefreshToken = (user) => {
   );
 };
 
+const getCookieBaseOptions = () => ({
+  httpOnly: true,
+  secure: env.COOKIE_SECURE,
+  sameSite: env.COOKIE_SAMESITE,
+});
+
 export const setTokenCookies = (res, accessToken, refreshToken) => {
-  const isProd = env.NODE_ENV === 'production';
+  const base = getCookieBaseOptions();
 
   res.cookie('accessToken', accessToken, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'strict' : 'lax',
+    ...base,
     maxAge: 15 * 60 * 1000, // 15 min
   });
 
   res.cookie('refreshToken', refreshToken, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'strict' : 'lax',
+    ...base,
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     path: '/api/auth/refresh',
   });
 };
 
 export const clearTokenCookies = (res) => {
-  res.clearCookie('accessToken');
-  res.clearCookie('refreshToken', { path: '/api/auth/refresh' });
+  const base = getCookieBaseOptions();
+  res.clearCookie('accessToken', base);
+  res.clearCookie('refreshToken', { ...base, path: '/api/auth/refresh' });
 };
 
 export const register = async ({ name, email, password }) => {

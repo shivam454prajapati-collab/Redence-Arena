@@ -1,9 +1,12 @@
 import axios from 'axios';
 import useAuthStore from '../store/authStore.js';
 
+const baseURL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL,
   withCredentials: true,
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 

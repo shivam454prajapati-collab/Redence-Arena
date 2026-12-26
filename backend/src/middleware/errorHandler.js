@@ -34,14 +34,30 @@ export const errorHandler = (err, req, res, next) => {
     message = 'Token expired';
   }
 
-  if (env.NODE_ENV === 'development') {
+  // CORS error
+  if (err.message?.startsWith('CORS blocked for origin:')) {
+    statusCode = 403;
+  }
+
+  // Multer upload errors
+  if (err.name === 'MulterError') {
+    statusCode = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    message = err.message;
+  }
+
+  if (env.isProd) {
+    if (statusCode >= 500) {
+      console.error('❌ Server Error:', err.message);
+      message = 'Internal Server Error';
+    }
+  } else {
     console.error('❌ Error:', err);
   }
 
   res.status(statusCode).json({
     success: false,
     message,
-    ...(env.NODE_ENV === 'development' && { stack: err.stack }),
+    ...(!env.isProd && { stack: err.stack }),
   });
 };
 

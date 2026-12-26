@@ -1,23 +1,24 @@
 import Redis from 'ioredis';
 import { env } from './env.js';
 
-const redisConfig = {
-  host: env.REDIS_HOST,
-  port: env.REDIS_PORT,
+const commonOptions = {
   maxRetriesPerRequest: 3,
   lazyConnect: true,
+  retryStrategy: (times) => Math.min(times * 200, 5000),
   reconnectOnError: (err) => {
     const targetError = 'READONLY';
-    if (err.message.includes(targetError)) return true;
-    return false;
+    return err.message.includes(targetError);
   },
 };
 
-if (env.REDIS_PASSWORD) {
-  redisConfig.password = env.REDIS_PASSWORD;
-}
-
-export const redis = new Redis(redisConfig);
+export const redis = env.REDIS_URL
+  ? new Redis(env.REDIS_URL, commonOptions)
+  : new Redis({
+      host: env.REDIS_HOST,
+      port: env.REDIS_PORT,
+      ...(env.REDIS_PASSWORD ? { password: env.REDIS_PASSWORD } : {}),
+      ...commonOptions,
+    });
 
 redis.on('connect', () => console.log('✅ Redis Connected'));
 redis.on('error', (err) => console.error('❌ Redis Error:', err.message));
@@ -30,6 +31,21 @@ export const connectRedis = async () => {
     console.error('❌ Redis connection failed:', error.message);
   }
 };
+
+export const disconnectRedis = async () => {
+  try {
+    if (redis.status === 'ready' || redis.status === 'connect') {
+      await redis.quit();
+    } else {
+      redis.disconnect();
+    }
+    console.log('✅ Redis disconnected gracefully');
+  } catch (error) {
+    console.error('❌ Error disconnecting Redis:', error.message);
+  }
+};
+
+export const isRedisReady = () => redis.status === 'ready';
 
 // TTL constants (seconds)
 export const TTL = {

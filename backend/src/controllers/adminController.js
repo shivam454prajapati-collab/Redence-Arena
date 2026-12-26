@@ -32,13 +32,17 @@ export const upload = multer({
   },
 });
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // ── Games ──────────────────────────────────────────────
 export const adminGetGames = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, status, category } = req.query;
     const filter = {};
-    if (status) filter.status = status;
-    if (category) filter.category = { $regex: new RegExp(category, 'i') };
+    if (typeof status === 'string' && status) filter.status = status;
+    if (typeof category === 'string' && category.trim()) {
+      filter.category = { $regex: new RegExp(`^${escapeRegex(category.trim())}$`, 'i') };
+    }
 
     const skip = (page - 1) * limit;
     const [games, total] = await Promise.all([

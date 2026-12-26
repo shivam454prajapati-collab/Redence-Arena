@@ -30,11 +30,44 @@ export const processGameUpload = async ({
     // 1. Ensure temp extract directory exists
     fs.mkdirSync(tempExtractDir, { recursive: true });
 
-    // 2. Extract ZIP
+    // 2. Validate ZIP entries BEFORE extraction (prevents Zip Slip & zip bombs)
     const zip = new admZip(zipFile.path);
+    const entries = zip.getEntries();
+
+    if (entries.length > env.MAX_ZIP_ENTRIES) {
+      throw new Error(`Validation Error: ZIP contains too many files (max ${env.MAX_ZIP_ENTRIES}).`);
+    }
+
+    let totalUncompressedSize = 0;
+    const resolvedExtractDir = path.resolve(tempExtractDir);
+
+    for (const entry of entries) {
+      const normalizedName = entry.entryName.replace(/\\/g, '/');
+      if (normalizedName.startsWith('/') || /^[a-zA-Z]:/.test(normalizedName)) {
+        throw new Error(`Security Violation: Absolute path detected in ZIP entry ${entry.entryName}`);
+      }
+
+      const targetPath = path.resolve(resolvedExtractDir, entry.entryName);
+      if (targetPath !== resolvedExtractDir && !targetPath.startsWith(resolvedExtractDir + path.sep)) {
+        throw new Error(`Security Violation: Directory traversal detected in ZIP entry ${entry.entryName}`);
+      }
+
+      if (!entry.isDirectory) {
+        const ext = path.extname(entry.entryName).toLowerCase();
+        if (DISALLOWED_EXTENSIONS.includes(ext)) {
+          throw new Error(`Security Violation: Executable file disallowed (${entry.entryName})`);
+        }
+        totalUncompressedSize += entry.header.size || 0;
+        if (totalUncompressedSize > env.MAX_ZIP_UNCOMPRESSED_SIZE) {
+          throw new Error('Validation Error: Uncompressed ZIP size exceeds allowed limit.');
+        }
+      }
+    }
+
+    // 3. Extract validated ZIP
     zip.extractAllTo(tempExtractDir, true);
 
-    // 3. Inspect extracted contents for security and structure
+    // 4. Inspect extracted contents for structure
     let rootPath = tempExtractDir;
     let indexHtmlFound = false;
 

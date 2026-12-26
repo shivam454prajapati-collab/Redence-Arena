@@ -1,7 +1,5 @@
 import * as authService from '../services/authService.js';
 
-const cookieOptions = { path: '/' };
-
 export const register = async (req, res, next) => {
   try {
     const { user, accessToken, refreshToken } = await authService.register(req.body);
