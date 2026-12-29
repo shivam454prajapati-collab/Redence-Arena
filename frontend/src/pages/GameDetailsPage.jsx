@@ -4,7 +4,7 @@ import { useGame } from '../hooks/useGames.js';
 import { useFavorites } from '../hooks/useFavorites.js';
 import useAuthStore from '../store/authStore.js';
 import GamePlayer from '../components/game/GamePlayer.jsx';
-import GameGrid from '../components/game/GameGrid.jsx';
+import GameComments from '../components/game/GameComments.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import Spinner from '../components/ui/Spinner.jsx';
 
@@ -118,6 +118,9 @@ export default function GameDetailsPage() {
               </div>
             )}
           </div>
+
+          {/* Comments & Ratings */}
+          <GameComments gameSlug={game.slug} />
         </div>
 
         {/* Right: Cover + meta */}
