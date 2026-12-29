@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /developer
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://redencearena.com/sitemap.xml
