@@ -50,12 +50,12 @@ export default function GameRow({ title, games = [], isLoading = false, viewAllL
       <div ref={scrollRef} className="flex gap-4 overflow-x-auto scrollbar-hide pb-2" style={{ scrollSnapType: 'x mandatory' }}>
         {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} style={{ minWidth: '200px' }}>
+              <div key={i} className="w-[220px] sm:w-[240px] flex-shrink-0">
                 <SkeletonCard />
               </div>
             ))
           : games.map((game, i) => (
-              <div key={game._id} style={{ minWidth: '200px', scrollSnapAlign: 'start' }}>
+              <div key={game._id} className="w-[220px] sm:w-[240px] flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
                 <GameCard game={game} index={i} />
               </div>
             ))

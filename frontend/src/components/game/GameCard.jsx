@@ -60,7 +60,7 @@ export default function GameCard({ game, index = 0 }) {
 
             {/* Source badge */}
             <div className="absolute top-2 left-2 bg-black/75 backdrop-blur-sm text-[10px] text-gray-200 px-2 py-0.5 rounded-md font-inter border border-white/10 font-medium">
-              {game.provider === 'external' ? '⚡ Powered by External Provider' : '🎮 Hosted by Redence Arena'}
+              {game.provider === 'external' ? '⚡ External' : '🎮 Original'}
             </div>
 
             {/* Trending badge */}
